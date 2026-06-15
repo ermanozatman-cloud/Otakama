@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>SportPro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#08090c;--bg2:#13151a;--bg3:#1c1f26;--bg4:#272b34;
+  --border:#262a33;--border2:#363b47;
+  --text:#f3f5f8;--text2:#9aa3b2;--text3:#646c7c;
+  --green:#22c55e;--green2:#16a34a;--green-dim:rgba(34,197,94,.13);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,.15);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,.13);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.13);
+  --r:16px;--r2:12px;--r3:9px;
+  --nav:72px;--safe-bottom:env(safe-area-inset-bottom,0px);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  --grad-green:linear-gradient(135deg,#22c55e,#16a34a);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.5;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:280px;background:radial-gradient(120% 100% at 50% 0%,rgba(34,197,94,.07),transparent 70%);pointer-events:none;z-index:0}
+
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(10,11,14,.82);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:var(--safe-bottom)}
+.nb{flex:1;position:relative;border:none;background:transparent;color:var(--text3);padding:12px 4px calc(10px + var(--safe-bottom));cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.02em;transition:color .25s}
+.nb svg{width:23px;height:23px;stroke-width:1.9;transition:transform .25s}
+.nb::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%) scaleX(0);width:26px;height:3px;border-radius:0 0 99px 99px;background:var(--green);transition:transform .25s}
+.nb.active{color:var(--green)}
+.nb.active::before{transform:translateX(-50%) scaleX(1)}
+.nb.active svg{transform:translateY(-2px) scale(1.08)}
+.nb:active svg{transform:scale(.9)}
+
+main{flex:1;overflow-y:auto;padding:18px 16px calc(var(--nav) + 24px + var(--safe-bottom));position:relative;z-index:1}
+.page{display:none;animation:fadeIn .28s cubic-bezier(.4,0,.2,1)}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.page-title{font-size:30px;font-weight:600;letter-spacing:-.6px;margin-bottom:3px}
+.page-sub{color:var(--text2);font-size:13px;margin-bottom:22px;line-height:1.45}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.11em;color:var(--text3);text-transform:uppercase;margin-bottom:11px;margin-top:22px;display:flex;align-items:center;gap:7px}
+
+.card{background:linear-gradient(180deg,var(--bg2),rgba(19,21,26,.7));border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:13px;box-shadow:var(--shadow)}
+
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.metric-grid.two{grid-template-columns:repeat(2,1fr)}
+.metric{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px}
+.m-label{font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.m-val{font-size:21px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.m-unit{font-size:12px;color:var(--text2);font-weight:400}
+
+input[type=number],input[type=text],input[type=date],select{background:var(--bg3);border:1.5px solid var(--border2);color:var(--text);border-radius:var(--r2);padding:12px 14px;font-size:15px;font-family:'DM Sans',sans-serif;width:100%;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.input-row{display:flex;gap:9px;align-items:flex-end}
+.input-row input{flex:1}
+.il{font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500}
+
+.btn{border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);border-radius:var(--r2);padding:12px 18px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{border-color:var(--text3)}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn-green{background:var(--grad-green);color:#04210f;border-color:transparent;font-weight:700;box-shadow:0 4px 14px -4px rgba(34,197,94,.5)}
+.btn-green:hover{background:var(--green2);border-color:transparent}
+.btn-block{width:100%;text-align:center;margin-top:8px}
+.btn-sm{padding:8px 14px;font-size:13px}
+
+/* ── WATER SLIDER ── */
+.water-big-display{text-align:center;margin-bottom:18px}
+.water-big-num{font-size:54px;font-weight:700;letter-spacing:-2px;font-family:'DM Mono',monospace;color:var(--blue);line-height:1;text-shadow:0 0 30px rgba(59,130,246,.35)}
+.water-big-goal{font-size:14px;color:var(--text3);margin-top:6px}
+
+/* sürüklenebilir track */
+.water-slider-wrap{position:relative;margin-bottom:10px;padding:10px 0;touch-action:none;cursor:ew-resize}
+.water-track{height:48px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;position:relative}
+.water-track-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1d4ed8,var(--blue),#60a5fa);border-radius:var(--r2);transition:width .15s;box-shadow:0 0 20px rgba(59,130,246,.4)}
+.water-track-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none}
+.water-track-left{font-weight:700;font-size:16px;font-family:'DM Mono',monospace}
+.water-track-right{font-size:12px;color:var(--text2)}
+/* thumb handle */
+.water-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px;height:48px;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
+.water-thumb-inner{width:5px;height:28px;background:#fff;border-radius:99px;opacity:.85;box-shadow:0 0 10px rgba(59,130,246,.9)}
+
+.water-segments{display:flex;gap:3px;margin-bottom:14px}
+.wseg{flex:1;height:4px;border-radius:99px;background:var(--bg4);transition:background .25s}
+.wseg.filled{background:var(--blue)}
+
+.water-btns{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:8px}
+.water-adj-btn{width:54px;height:54px;border-radius:50%;border:2px solid var(--border2);background:var(--bg3);color:var(--text);font-size:22px;font-weight:700;cursor:pointer;transition:transform .12s,background .15s;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif}
+.water-adj-btn:active{transform:scale(.88)}
+.water-adj-btn.minus{border-color:var(--red);color:var(--red)}
+.water-adj-btn.minus:hover{background:var(--red-dim)}
+.water-adj-btn.plus{border-color:transparent;color:#fff;width:76px;height:76px;font-size:30px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 6px 18px -4px rgba(59,130,246,.6)}
+.water-adj-btn.plus:hover{filter:brightness(1.1)}
+
+.week-bars{display:flex;gap:7px;align-items:flex-end;height:96px;margin-top:8px}
+.wbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.wbar-bg{width:100%;flex:1;background:var(--bg3);border-radius:5px;position:relative;overflow:hidden}
+.wbar-fill{position:absolute;bottom:0;left:0;right:0;background:var(--blue);border-radius:5px;transition:height .6s cubic-bezier(.4,0,.2,1)}
+.wbar-lbl{font-size:10px;color:var(--text3);font-weight:600}
+.wbar-val{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── STEPS PAGE ── */
+.steps-big{text-align:center;padding:14px 0 22px}
+.steps-big-num{font-size:58px;font-weight:700;letter-spacing:-2px;font-family:'DM Mono',monospace;color:var(--green);line-height:1;text-shadow:0 0 30px rgba(34,197,94,.35)}
+.steps-big-lbl{font-size:13px;color:var(--text3);margin-top:8px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.steps-log-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.steps-log-item:last-child{border:none}
+.sl-date{font-size:13px;color:var(--text2)}
+.sl-val{font-size:15px;font-weight:600;font-family:'DM Mono',monospace}
+.sl-badge{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:600}
+
+/* ── WEIGHT ── */
+.weight-log-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.weight-log-item:last-child{border:none}
+.wl-date{font-size:13px;color:var(--text2)}
+.wl-kg{font-size:16px;font-weight:600;font-family:'DM Mono',monospace}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:600}
+.badge-down{background:var(--green-dim);color:var(--green)}
+.badge-up{background:var(--red-dim);color:var(--red)}
+.badge-same{background:var(--bg4);color:var(--text3)}
+
+/* ── WORKOUT ── */
+.wday{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:9px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.wday:hover{border-color:var(--border2)}
+.wday.today{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 8px 24px -14px rgba(34,197,94,.5)}
+.wday-head{display:flex;justify-content:space-between;align-items:center;padding:15px 16px}
+.wday-name{font-weight:600;font-size:15px}
+.wday-badge{font-size:11px;padding:4px 11px;border-radius:99px;font-weight:600;white-space:nowrap}
+.bd-today{background:var(--grad-green);color:#04210f}
+.bd-train{background:var(--green-dim);color:var(--green)}
+.bd-rest{background:var(--bg4);color:var(--text3)}
+.bd-cardio{background:var(--blue-dim);color:var(--blue)}
+.wday-body{display:none;border-top:1px solid var(--border);padding:12px 16px;background:rgba(0,0,0,.15)}
+.wday.open .wday-body{display:block}
+.ex-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.ex-row:last-child{border:none}
+.ex-icon{font-size:16px;width:24px;text-align:center}
+.ex-name{flex:1;font-weight:500}
+.ex-sets{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;background:var(--bg3);padding:3px 8px;border-radius:6px}
+.chevron{transition:transform .25s;color:var(--text3)}
+.wday.open .chevron{transform:rotate(180deg)}
+
+/* ── LIFT ACCORDION ── */
+.lday{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:9px;overflow:hidden;transition:border-color .2s}
+.lday.today-lift{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 8px 24px -14px rgba(34,197,94,.5)}
+.lday-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer}
+.lday-name{font-weight:600;font-size:15px}
+.lday-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.lday-body{display:none;border-top:1px solid var(--border)}
+.lday.open .lday-body{display:block}
+.lday.open .chevron{transform:rotate(180deg)}
+
+.lex{border-bottom:1px solid var(--border)}
+.lex:last-child{border:none}
+.lex-head{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.lex-head:hover{background:var(--bg3)}
+.lex-icon{font-size:15px;width:22px;text-align:center}
+.lex-name{flex:1;font-weight:500;font-size:14px}
+.lex-last{font-size:13px;color:var(--text2);font-family:'DM Mono',monospace}
+.lex-trend{font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700;margin-left:4px}
+.lex-body{display:none;padding:0 16px 14px;background:var(--bg3)}
+.lex.open .lex-body{display:block}
+.lex.open .lex-chevron{transform:rotate(180deg)}
+.lex-chevron{transition:transform .2s;color:var(--text3);font-size:11px;margin-left:4px}
+
+.kg-input-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.kg-input-row input{flex:1;background:var(--bg2)}
+.kg-input-row .btn{flex:0 0 auto}
+
+.lift-history{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.lift-history::-webkit-scrollbar{display:none}
+.lift-entry{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:8px 10px;flex:0 0 auto;text-align:center;min-width:56px;position:relative}
+.le-date{font-size:10px;color:var(--text3);margin-bottom:3px}
+.le-kg{font-size:15px;font-weight:700;font-family:'DM Mono',monospace}
+.lift-entry.best{border-color:var(--amber);background:var(--amber-dim)}
+.lift-entry.best .le-kg{color:var(--amber)}
+.le-del{position:absolute;top:2px;right:3px;border:none;background:none;color:var(--text3);cursor:pointer;font-size:13px;line-height:1;padding:1px;opacity:0;transition:opacity .15s}
+.lift-entry:hover .le-del{opacity:1}
+.lt-up{background:var(--green-dim);color:var(--green)}
+.lt-down{background:var(--red-dim);color:var(--red)}
+.lt-same{background:var(--bg4);color:var(--text3)}
+
+.chart-wrap{position:relative;width:100%;height:180px;margin-top:8px}
+
+.today-workout-box{background:linear-gradient(180deg,var(--green-dim),rgba(34,197,94,.04));border:1px solid rgba(34,197,94,.28);border-radius:var(--r2);padding:16px}
+.twb-title{color:var(--green);font-weight:700;font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+.empty{text-align:center;padding:32px 16px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:10px;opacity:.85}
+.empty p{font-size:14px}
+
+/* ── SYNC STATUS ── */
+.sync-bar{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:16px;font-size:12px}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sync-dot.ok{background:var(--green)}
+.sync-dot.local{background:var(--amber)}
+.sync-dot.err{background:var(--red)}
+.sync-dot.syncing{background:var(--blue);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── SETUP SCREEN ── */
+.setup-overlay{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.setup-overlay.hidden{display:none}
+.setup-logo{font-size:48px;margin-bottom:16px}
+.setup-title{font-size:24px;font-weight:700;margin-bottom:8px}
+.setup-sub{color:var(--text2);font-size:14px;margin-bottom:32px;line-height:1.6}
+.setup-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;width:100%;max-width:400px;text-align:left;margin-bottom:16px}
+.setup-step{font-size:12px;color:var(--text3);font-weight:700;letter-spacing:.08em;margin-bottom:4px}
+.setup-desc{font-size:13px;color:var(--text2);margin-bottom:12px}
+.setup-link{color:var(--blue);text-decoration:none;font-size:13px}
+.setup-or{text-align:center;color:var(--text3);font-size:13px;margin:16px 0}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-90px);background:var(--grad-green);color:#04210f;padding:11px 22px;border-radius:99px;font-weight:700;font-size:14px;z-index:999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red);color:#fff}
+
+/* ── TODAY HERO + QUICK STATS ── */
+.hero{margin-bottom:20px}
+.hero-greet{font-size:27px;font-weight:600;letter-spacing:-.5px}
+.hero-date{color:var(--text2);font-size:13px;margin-top:4px;text-transform:capitalize}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}
+.quick-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px 12px;text-align:center;box-shadow:var(--shadow)}
+.quick-ico{font-size:19px;margin-bottom:5px}
+.quick-val{font-size:18px;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:-.5px;line-height:1.1}
+.quick-lbl{font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.q-blue{color:var(--blue)}.q-green{color:var(--green)}.q-amber{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- SETUP OVERLAY -->
+<div id="setup-overlay" class="setup-overlay hidden">
+  <div class="setup-logo">🏋️</div>
+  <div class="setup-title">SportPro Kurulumu</div>
+  <div class="setup-sub">Telefon ↔ Bilgisayar senkronizasyonu için<br>ücretsiz Supabase hesabı gerekiyor.</div>
+
+  <div class="setup-box">
+    <div class="setup-step">ADIM 1</div>
+    <div class="setup-desc"><a class="setup-link" href="https://supabase.com" target="_blank">supabase.com</a>'da ücretsiz hesap aç → Yeni proje oluştur</div>
+    <div class="setup-step">ADIM 2</div>
+    <div class="setup-desc">SQL Editor'e git → Aşağıdaki kodu çalıştır:</div>
+    <div style="background:var(--bg3);border-radius:var(--r3);padding:10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);white-space:pre-wrap;margin-bottom:12px">CREATE TABLE sportpro (
+  key TEXT PRIMARY KEY,
+  value JSONB,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);</div>
+    <div class="setup-step">ADIM 3</div>
+    <div class="setup-desc">Settings → API → Project URL ve anon key'i buraya yapıştır:</div>
+    <div style="margin-bottom:8px">
+      <div class="il">Supabase URL</div>
+      <input type="text" id="sb-url" placeholder="https://xxxxx.supabase.co">
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="il">Supabase Anon Key</div>
+      <input type="text" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5...">
+    </div>
+    <button class="btn btn-green btn-block" onclick="setupSupabase()">Bağlan ve Başla →</button>
+  </div>
+
+  <div class="setup-or">— ya da —</div>
+  <button class="btn" onclick="useLocal()">Senkronsuz Devam Et (yalnızca bu cihaz)</button>
+</div>
+
+<div id="toast" class="toast">✓ Kaydedildi</div>
+
+<main>
+  <!-- SYNC BAR -->
+  <div id="sync-bar" class="sync-bar" style="display:none">
+    <div class="sync-dot local" id="sync-dot"></div>
+    <span id="sync-text" style="color:var(--text2)">Yerel mod</span>
+    <span style="flex:1"></span>
+    <button class="btn btn-sm" style="padding:4px 10px;font-size:11px" onclick="openSetup()">Sync Kur</button>
+  </div>
+
+  <!-- TODAY -->
+  <div id="p-today" class="page active">
+    <div class="hero">
+      <div class="hero-greet">Merhaba Roger 👋</div>
+      <div class="hero-date" id="today-date"></div>
+    </div>
+
+    <!-- QUICK STATS — özet bakış -->
+    <div class="quick-grid">
+      <div class="quick-card" onclick="showPage('water',document.querySelectorAll('.nb')[1])" style="cursor:pointer">
+        <div class="quick-ico">💧</div>
+        <div class="quick-val q-blue" id="qs-water">—</div>
+        <div class="quick-lbl">Su</div>
+      </div>
+      <div class="quick-card" onclick="showPage('steps',document.querySelectorAll('.nb')[2])" style="cursor:pointer">
+        <div class="quick-ico">👟</div>
+        <div class="quick-val q-green" id="qs-steps">—</div>
+        <div class="quick-lbl">Adım</div>
+      </div>
+      <div class="quick-card" onclick="showPage('weight',document.querySelectorAll('.nb')[3])" style="cursor:pointer">
+        <div class="quick-ico">⚖️</div>
+        <div class="quick-val q-amber" id="qs-weight">—</div>
+        <div class="quick-lbl">Kilo</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:13px">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Bugün spora gidildi mi?</div>
+      <div style="display:flex;gap:9px">
+        <button id="gym-yes" onclick="setGym(true)" style="flex:1;padding:15px;border-radius:var(--r2);border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s">✅ Gidildi</button>
+        <button id="gym-no" onclick="setGym(false)" style="flex:1;padding:15px;border-radius:var(--r2);border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s">❌ Gidilmedi</button>
+      </div>
+    </div>
+
+    <div class="section-label">🏋️ Bugünkü Antrenman</div>
+    <div class="card"><div id="t-workout"></div></div>
+  </div>
+
+  <!-- WATER -->
+  <div id="p-water" class="page">
+    <div class="page-title">Su Takibi</div>
+    <div class="page-sub" id="w-goal-sub">Günlük hedef: 2500 ml</div>
+
+    <div class="card">
+      <div class="water-big-display">
+        <div class="water-big-num" id="w-water-num">0</div>
+        <div class="water-big-goal">/ <span id="w-water-goal-lbl">2500</span> ml</div>
+      </div>
+      <div class="water-slider-wrap" id="w-water-slider">
+        <div class="water-track">
+          <div class="water-track-fill" id="w-water-bar-fill" style="width:0%"></div>
+          <div class="water-track-text">
+            <span class="water-track-left" id="w-water-pct">0%</span>
+            <span class="water-track-right" id="w-water-rem">kaldı</span>
+          </div>
+          <div class="water-thumb" id="w-water-thumb" style="left:0%"><div class="water-thumb-inner"></div></div>
+        </div>
+      </div>
+      <div class="water-segments" id="w-water-segs"></div>
+      <div class="water-btns" style="margin-top:16px">
+        <button class="water-adj-btn minus" onclick="adjustWater(-250)">−</button>
+        <button class="water-adj-btn plus" onclick="adjustWater(250)">+</button>
+        <button class="water-adj-btn minus" onclick="adjustWater(-1000)" style="font-size:13px;font-weight:700">−1L</button>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:6px">Sürükle veya + ile 250ml ekle &nbsp;|&nbsp; Maks 10L</div>
+      <div style="text-align:right;margin-top:10px"><button onclick="resetTodayWater()" style="border:none;background:none;color:var(--text3);cursor:pointer;font-size:12px;padding:4px 0">🗑️ Bugünü sıfırla</button></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-top:0">Hedef Ayarla</div>
+      <div class="input-row">
+        <input type="number" id="w-goal-input" placeholder="2500" min="500" max="10000" step="250">
+        <button class="btn btn-green" onclick="saveGoal()">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-top:0">Bu hafta</div>
+      <div class="week-bars" id="w-weekly"></div>
+    </div>
+  </div>
+
+  <!-- WEIGHT -->
+  <div id="p-weight" class="page">
+    <div class="page-title">Kilo Takibi</div>
+    <div class="page-sub">Sabah aynı saatte tartı · Hedef: 90 kg'a çıkmak</div>
+    <div class="card">
+      <div class="metric-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+        <div class="metric"><div class="m-label">Son kilo</div><div class="m-val" id="kg-last">— <span class="m-unit">kg</span></div></div>
+        <div class="metric"><div class="m-label">Hedefe kalan</div><div class="m-val" id="kg-to-goal" style="font-size:18px">—</div></div>
+        <div class="metric"><div class="m-label">30g fark</div><div class="m-val" id="kg-diff" style="font-size:18px">—</div></div>
+      </div>
+      <div class="il">Bugün (kg)</div>
+      <div class="input-row">
+        <input type="number" id="wt-in" placeholder="örn. 75.2" step="0.1" min="30" max="300">
+        <button class="btn btn-green" onclick="saveWeight('wt-in')">Kaydet</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-top:0">Son 30 gün</div>
+      <div class="chart-wrap"><canvas id="weight-chart" role="img" aria-label="Kilo grafigi">Kilo grafigi</canvas></div>
+    </div>
+    <div class="card"><div class="section-label" style="margin-top:0">Kayıtlar</div><div id="weight-log"></div></div>
+  </div>
+
+  <!-- STEPS -->
+  <div id="p-steps" class="page">
+    <div class="page-title">Adım Takibi</div>
+    <div class="page-sub">Günlük adımlarını kaydet</div>
+
+    <div class="card">
+      <div class="steps-big">
+        <div class="steps-big-num" id="s-today-val">—</div>
+        <div class="steps-big-lbl">bugün</div>
+      </div>
+      <div class="il" id="s-date-label">Bugün veya dün için adım gir</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="btn btn-sm" id="s-btn-today" onclick="selectStepDay('today')" style="flex:1;background:var(--green);color:#000;border-color:var(--green)">Bugün</button>
+        <button class="btn btn-sm" id="s-btn-yesterday" onclick="selectStepDay('yesterday')" style="flex:1">Dün</button>
+      </div>
+      <div class="input-row">
+        <input type="number" id="s-steps-in" placeholder="örn. 8500" min="0" max="100000">
+        <button class="btn btn-green" onclick="saveStepsPage()">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-top:0">Son 14 gün</div>
+      <div class="chart-wrap" style="height:160px">
+        <canvas id="steps-chart" role="img" aria-label="Adım grafigi">Adım grafigi</canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-top:0">Kayıtlar</div>
+      <div id="steps-log"></div>
+    </div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="p-workout" class="page">
+    <div class="page-title">Antrenman</div>
+    <div class="page-sub">Haftalık program — düzenlemek için uzun bas</div>
+    <div id="workout-plan"></div>
+  </div>
+
+  <!-- LIFTS -->
+  <div id="p-lifts" class="page">
+    <div class="page-title">Ağırlık Takibi</div>
+    <div class="page-sub">Programa göre kg kaydet, gelişimi izle</div>
+    <div id="lift-plan"></div>
+  </div>
+</main>
+
+<nav>
+  <button class="nb active" onclick="showPage('today',this)" title="Bugün">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Bugün
+  </button>
+  <button class="nb" onclick="showPage('water',this)" title="Su">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c0 0-7 7-7 12a7 7 0 0014 0c0-5-7-12-7-12z"/></svg>
+    Su
+  </button>
+  <button class="nb" onclick="showPage('steps',this)" title="Adım">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h-2m0 0H9m2 0v10m0-10V5m4 14h-2m0 0H9m2 0v-4"/></svg>
+    Adım
+  </button>
+  <button class="nb" onclick="showPage('weight',this)" title="Kilo">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path stroke-linecap="round" d="M8 6V5a4 4 0 018 0v1"/></svg>
+    Kilo
+  </button>
+  <button class="nb" onclick="showPage('workout',this)" title="Antrenman">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 12h16M4 12l-2-2m2 2l-2 2M20 12l2-2m-2 2l2 2"/></svg>
+    Plan
+  </button>
+  <button class="nb" onclick="showPage('lifts',this)" title="Ağırlık">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h2l2-3h10l2 3h2M5 7v10M19 7v10M9 7v10M15 7v10"/></svg>
+    Ağırlık
+  </button>
+</nav>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────────
+const GLASS_ML = 250;
+const MAX_WATER = 10000;
+const DAYS_TR = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+
+const WORKOUT = [
+  {
+    day:'Pazartesi', type:'Push — Omuz Öncelikli', badge:'train',
+    exercises:[
+      {n:'Dumbbell Shoulder Press',  s:'3×6-8',    i:'🏋️'},
+      {n:'Incline Dumbbell Press',   s:'2×6-10',   i:'📐'},
+      {n:'Arnold Press',             s:'2×8-12',   i:'💪'},
+      {n:'Skull Crushers',           s:'3×6-12',   i:'⚡'},
+      {n:'Cable Lateral Raise',      s:'3×12-15',  i:'↔️', superset:true},
+      {n:'Rope Pushdown',            s:'3×12-15',  i:'⬇️', superset:true}
+    ],
+    abs:[
+      {n:'Hanging Weighted Leg Raises',    s:'3×6-12',  i:'🦵'},
+      {n:'Decline Bench Weighted Sit Ups', s:'3×6-12',  i:'💪'},
+      {n:'Cable Crunches',                 s:'3×8-12',  i:'🔄'},
+      {n:'Planks',                         s:'3×Failure',i:'⏱'}
+    ]
+  },
+  {
+    day:'Salı', type:'Pull — Sırt Öncelikli', badge:'train', duration:'',
+    exercises:[
+      {n:'Lat Pulldown',               s:'3×6-8',    i:'⬇️'},
+      {n:'Seated Cable Row',           s:'2×8-12',   i:'🔄'},
+      {n:'Strict Dumbbell Curl',       s:'3×6-12',   i:'💪'},
+      {n:'Pull Ups / Inverted Row',    s:'2×Failure', i:'⬆️'},
+      {n:'Face Pulls',                 s:'3×12-15',  i:'🎯', superset:true},
+      {n:'Hammer Dumbbell Curl',       s:'2×12-15',  i:'🔨', superset:true}
+    ]
+  },
+  {
+    day:'Çarşamba', type:'Bacak', badge:'train',
+    exercises:[
+      {n:'Squat / Hack Squat',         s:'3×6-12',   i:'🏋️'},
+      {n:'Bulgarian Split Squat',      s:'2×8-12',   i:'🦵'},
+      {n:'Walking Lunges',             s:'3×12',     i:'🚶'},
+      {n:'Hamstring Curl',             s:'2×12-15',  i:'🔄', superset:true},
+      {n:'Leg Extension',              s:'2×12-15',  i:'⬆️', superset:true}
+    ],
+    abs:[
+      {n:'Hanging Knee Raises',        s:'3×15-20',  i:'🦵'},
+      {n:'Decline Bench Knee Flags',   s:'3×15-20',  i:'📐'},
+      {n:'Bicycle Crunches',           s:'3×20',     i:'🚴'},
+      {n:'Planks',                     s:'3×Failure', i:'⏱'}
+    ]
+  },
+  {
+    day:'Perşembe', type:'Push — Göğüs Öncelikli', badge:'train', duration:'',
+    exercises:[
+      {n:'Incline Dumbbell Press',          s:'3×6-8',    i:'📐'},
+      {n:'Dumbbell Press',                  s:'2×8-12',   i:'🏋️'},
+      {n:'Cable Fly',                       s:'2×15-20',  i:'🔄'},
+      {n:'Cable Bar Pushdown',              s:'2×8-12',   i:'⬇️'},
+      {n:'Dumbbell Lateral Raise',          s:'3×10-15',  i:'↔️', superset:true},
+      {n:'Overhead Rope Triceps Extension', s:'3×10-15',  i:'⬆️', superset:true}
+    ]
+  },
+  {
+    day:'Cuma', type:'Pull — Arka Delt Öncelikli', badge:'train', duration:'',
+    exercises:[
+      {n:'Chest Supported Row',          s:'3×6-10',   i:'🔄'},
+      {n:'High to Low Chest Supp. Row',  s:'2×8-12',   i:'⬇️'},
+      {n:'Barbell Curl',                 s:'3×8-12',   i:'💪'},
+      {n:'Rope Pullover',                s:'2×15-20',  i:'🎯'},
+      {n:'Face Pulls',                   s:'3×8-12',   i:'↔️'},
+      {n:'Reverse Barbell Curl',         s:'2×12-15',  i:'🔁'}
+    ]
+  },
+  {
+    day:'Cumartesi', type:'Zayıf Noktalar', badge:'train',
+    exercises:[
+      {n:'Dumbbell Shrugs',           s:'3×10-15',  i:'🤷'},
+      {n:'Incline Chest Cable Flies', s:'3×10-15',  i:'🔄'},
+      {n:'Walking Lunges',            s:'3×15',     i:'🚶'},
+      {n:'Standing Calf Raise',       s:'4×12-20',  i:'⬆️'}
+    ],
+    abs:[
+      {n:'Hanging Weighted Leg Raises',    s:'3×8-12',  i:'🦵'},
+      {n:'Decline Bench Weighted Sit Ups', s:'3×8-12',  i:'💪'},
+      {n:'Cable Crunches',                 s:'3×8-12',  i:'🔄'},
+      {n:'Planks',                         s:'3×Failure',i:'⏱'}
+    ]
+  },
+  {
+    day:'Pazar', type:'Dinlenme', badge:'rest', duration:'',
+    exercises:[]
+  }
+];
+
+// ─── STORAGE LAYER ─────────────────────────────────────────────────────────
+let SB_URL = '', SB_KEY = '', USE_CLOUD = false;
+let syncTimer = null;
+let pendingSync = false;
+
+function lsGet(k,def=null){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):def}catch{return def}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+async function dbGet(key){
+  if(!USE_CLOUD) return lsGet('sp_'+key);
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/sportpro?key=eq.${key}&select=value`,
+      {headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    if(!r.ok)return lsGet('sp_'+key);
+    const d=await r.json();
+    if(d.length){lsSet('sp_'+key,d[0].value);return d[0].value}
+    return lsGet('sp_'+key);
+  }catch{return lsGet('sp_'+key)}
+}
+
+async function dbSet(key,value){
+  lsSet('sp_'+key,value); // always save locally first
+  if(!USE_CLOUD){return}
+  setSyncStatus('syncing','Senkronize ediliyor...');
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/sportpro`,{
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({key,value,updated_at:new Date().toISOString()})
+    });
+    if(r.ok){setSyncStatus('ok','Senkronize ✓ — '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))}
+    else{setSyncStatus('err','Sync hatası')}
+  }catch{setSyncStatus('err','İnternet bağlantısı yok')}
+}
+
+function setSyncStatus(state, text){
+  const dot=document.getElementById('sync-dot');
+  const txt=document.getElementById('sync-text');
+  if(!dot)return;
+  dot.className='sync-dot '+state;
+  txt.textContent=text;
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let S = {water:{}, weights:[], steps:{}, lifts:{}, goal:2500, gym:{}};
+
+async function loadAll(){
+  const [water,weights,steps,lifts,goal,gym]=await Promise.all([
+    dbGet('water'),dbGet('weights'),dbGet('steps'),dbGet('lifts'),dbGet('goal'),dbGet('gym')
+  ]);
+  S.water  = water   || {};
+  S.weights= weights || [];
+  S.steps  = steps   || {};
+  S.lifts  = lifts   || {};
+  S.goal   = goal    || 2500;
+  S.gym    = gym     || {};
+}
+
+async function saveKey(key){
+  await dbSet(key, S[key]);
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function todayDayIdx(){const d=new Date().getDay();return d===0?6:d-1}
+function fmt(d){return new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}
+function setText(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html}
+
+let toastTimer;
+function toast(msg='✓ Kaydedildi', isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(isErr?' err':'');
+  clearTimeout(toastTimer);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{t.classList.add('show')}));
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────
+let weightChartInst=null, stepsChartInst=null;
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='weight')renderWeightChart();
+  if(name==='water'){renderWaterPage();renderWeeklyWater();}
+  if(name==='steps'){renderStepsPage();renderStepsChart();}
+  if(USE_CLOUD)refreshFromCloud();
+}
+
+async function refreshFromCloud(){
+  await loadAll();
+  renderAll();
+}
+
+// ─── WATER ────────────────────────────────────────────────────────────────
+function getTodayWater(){return S.water[todayKey()]||0}
+function getGoal(){return S.goal||2500}
+
+function adjustWater(delta){
+  const k=todayKey();
+  const cur=S.water[k]||0;
+  const next=Math.max(0,Math.min(MAX_WATER,cur+delta));
+  S.water[k]=next;
+  saveKey('water');
+  renderWaterAll();
+  if(delta>0)toast('💧 +'+(delta/1000>=1?delta/1000+'L':delta+'ml'));
+}
+
+function saveGoal(){
+  const v=parseInt(document.getElementById('w-goal-input').value);
+  if(!v||v<500||v>10000){toast('⚠️ 500–10000 ml arası',true);return}
+  S.goal=v;saveKey('goal');
+  document.getElementById('w-goal-input').value='';
+  renderWaterAll();toast('🎯 Hedef '+v+'ml olarak ayarlandı');
+}
+
+function renderWaterAll(){renderTodayWater();renderWaterPage()}
+
+function renderWaterWidget(numId,goalLblId,pctId,remId,fillId,segsId,thumbId){
+  const ml=getTodayWater(),goal=getGoal();
+  const pct=Math.min(100,Math.round(ml/goal*100));
+  const barPct=Math.min(100,ml/MAX_WATER*100);
+  const rem=Math.max(0,goal-ml);
+  const numSegs=Math.min(Math.ceil(goal/GLASS_ML),40);
+
+  setText(numId,ml.toLocaleString('tr-TR'));
+  if(goalLblId)setText(goalLblId,goal.toLocaleString('tr-TR'));
+  if(pctId)setText(pctId,pct+'%');
+  if(remId)setText(remId,rem>0?(rem.toLocaleString('tr-TR')+' ml kaldı'):'🎉 Hedef tamamlandı!');
+  const fill=document.getElementById(fillId);if(fill){fill.style.transition='width .15s';fill.style.width=barPct+'%'}
+  const thumb=document.getElementById(thumbId);if(thumb)thumb.style.left=barPct+'%';
+  const segs=document.getElementById(segsId);
+  if(segs){
+    const filled=Math.round(ml/GLASS_ML);
+    segs.innerHTML=Array.from({length:numSegs},(_,i)=>`<div class="wseg ${i<filled?'filled':''}"></div>`).join('');
+  }
+}
+
+function renderTodayWater(){
+  renderWaterWidget('t-water-num','t-water-goal','t-water-pct','t-water-rem','t-water-bar-fill','t-water-segs','t-water-thumb');
+}
+
+function renderWaterPage(){
+  renderWaterWidget('w-water-num','w-water-goal-lbl','w-water-pct','w-water-rem','w-water-bar-fill','w-water-segs','w-water-thumb');
+  const goalSub=document.getElementById('w-goal-sub');
+  if(goalSub)goalSub.textContent='Günlük hedef: '+getGoal().toLocaleString('tr-TR')+' ml';
+}
+
+function renderWeeklyWater(){
+  const el=document.getElementById('w-weekly');if(!el)return;
+  const today=new Date(),week=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const dayIdx=d.getDay()===0?6:d.getDay()-1;
+    week.push({lbl:DAYS_TR[dayIdx].slice(0,2),val:S.water[k]||0,isToday:i===0});
+  }
+  const goal=getGoal();
+  const max=Math.max(...week.map(d=>d.val),goal);
+  el.innerHTML=week.map(d=>{
+    const pct=max>0?Math.min(100,(d.val/max)*100):0;
+    const atGoal=d.val>=goal;
+    return `<div class="wbar-wrap">
+      <div class="wbar-val">${d.val>=1000?(d.val/1000).toFixed(1)+'L':d.val?d.val:'—'}</div>
+      <div class="wbar-bg"><div class="wbar-fill" style="height:${pct}%;background:${atGoal?'var(--green)':'var(--blue)'}"></div></div>
+      <div class="wbar-lbl" style="color:${d.isToday?'var(--blue)':'var(--text3)'}">${d.lbl}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── WEIGHT ───────────────────────────────────────────────────────────────
+function saveWeight(inputId){
+  const v=parseFloat(document.getElementById(inputId).value);
+  if(!v||v<30||v>300){toast('⚠️ Geçersiz değer',true);return}
+  const k=todayKey();
+  const idx=S.weights.findIndex(w=>w.date===k);
+  if(idx>=0)S.weights[idx].kg=v;
+  else S.weights.push({date:k,kg:v});
+  S.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  saveKey('weights');
+  document.getElementById(inputId).value='';
+  renderWeightAll();toast('⚖️ '+v+' kg kaydedildi');
+}
+
+function renderWeightAll(){
+  renderWeightLog();renderWeightStats();renderTodayLastWeight();
+}
+
+function renderWeightStats(){
+  const WEIGHT_GOAL = 90;
+  const last=S.weights[S.weights.length-1];
+  if(last){
+    setText('kg-last',last.kg+' <span class="m-unit">kg</span>');
+    const toGoal=(WEIGHT_GOAL-last.kg).toFixed(1);
+    const col=toGoal<=0?'var(--green)':'var(--amber)';
+    setText('kg-to-goal',`<span style="color:${col}">${toGoal>0?'+'+toGoal+' kg alınacak':toGoal==0?'Hedefe ulaşıldı! 🎉':'Hedef aşıldı 💪'}</span>`);
+  }
+  if(S.weights.length>=2){
+    const cutoff=new Date(todayKey());cutoff.setDate(cutoff.getDate()-30);
+    const cutStr=cutoff.toISOString().slice(0,10);
+    const first=S.weights.find(w=>w.date>=cutStr);
+    if(first){
+      const diff=(S.weights[S.weights.length-1].kg-first.kg).toFixed(1);
+      const col=diff==0?'var(--text2)':weightDiffColor(first.kg, S.weights[S.weights.length-1].kg);
+      setText('kg-diff',`<span style="color:${col}">${diff>0?'+':''}${diff} kg</span>`);
+    }
+  }
+}
+
+function renderTodayLastWeight(){
+  const el=document.getElementById('t-last-weight');if(!el||!S.weights.length)return;
+  const last=S.weights[S.weights.length-1];
+  el.textContent='Son kayıt: '+last.kg+' kg ('+fmt(last.date)+')';
+}
+
+function weightDiffColor(prevKg, newKg){
+  const GOAL = 90;
+  const d = newKg - prevKg;
+  if(d === 0) return null; // same
+  const belowGoal = prevKg < GOAL;
+  // below goal: gaining (+) is good (green), losing (-) is bad (red)
+  // at/above goal: gaining (+) is bad (red), losing (-) is good (green)
+  const gainIsGood = belowGoal;
+  if(d > 0) return gainIsGood ? 'var(--green)' : 'var(--red)';
+  return gainIsGood ? 'var(--red)' : 'var(--green)';
+}
+
+function renderWeightLog(){
+  const el=document.getElementById('weight-log');if(!el)return;
+  if(!S.weights.length){el.innerHTML='<div class="empty"><div class="empty-icon">⚖️</div><p>Henüz kayıt yok</p></div>';return}
+  const recent=[...S.weights].reverse().slice(0,20);
+  el.innerHTML=recent.map((w,i)=>{
+    const prev=recent[i+1];let badge='';
+    if(prev){
+      const d=(w.kg-prev.kg).toFixed(1);
+      if(d==0){badge=`<span class="badge badge-same">±0</span>`}
+      else{
+        const col=weightDiffColor(prev.kg,w.kg);
+        const cls=col==='var(--green)'?'badge-down':'badge-up'; // reuse existing green/red badge styles
+        badge=`<span class="badge ${cls}">${d>0?'+':''}${d}kg</span>`;
+      }
+    }
+    return `<div class="weight-log-item"><span class="wl-date">${fmt(w.date)}</span><span class="wl-kg">${w.kg} kg</span>${badge}</div>`;
+  }).join('');
+}
+
+function renderWeightChart(){
+  const canvas=document.getElementById('weight-chart');if(!canvas)return;
+  const data=S.weights.slice(-30);
+  if(weightChartInst){weightChartInst.destroy();weightChartInst=null}
+  if(!data.length)return;
+  weightChartInst=new Chart(canvas,{
+    type:'line',
+    data:{labels:data.map(d=>fmt(d.date)),datasets:[{
+      label:'Kilo',data:data.map(d=>d.kg),
+      borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',
+      borderWidth:2,pointBackgroundColor:'#22c55e',pointRadius:4,pointHoverRadius:6,
+      tension:0.35,fill:true
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e1e',borderColor:'#333',borderWidth:1,titleColor:'#f0f0f0',bodyColor:'#888',padding:10}},
+      scales:{
+        x:{ticks:{color:'#555',font:{size:10,family:'DM Mono'},maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#555',font:{size:10,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#2a2a2a'}}
+      }}
+  });
+}
+
+// ─── STEPS ────────────────────────────────────────────────────────────────
+// ─── STEPS ────────────────────────────────────────────────────────────────
+let selectedStepDay = 'today';
+
+function selectStepDay(day){
+  selectedStepDay = day;
+  const btnT = document.getElementById('s-btn-today');
+  const btnY = document.getElementById('s-btn-yesterday');
+  const lbl  = document.getElementById('s-date-label');
+  if(!btnT)return;
+  if(day==='today'){
+    btnT.style.background='var(--green)';btnT.style.color='#000';btnT.style.borderColor='var(--green)';
+    btnY.style.background='';btnY.style.color='';btnY.style.borderColor='';
+    if(lbl)lbl.textContent='Bugün için adım gir';
+  } else {
+    btnY.style.background='var(--green)';btnY.style.color='#000';btnY.style.borderColor='var(--green)';
+    btnT.style.background='';btnT.style.color='';btnT.style.borderColor='';
+    if(lbl)lbl.textContent='Dün için adım gir';
+  }
+}
+
+function getKeyForDay(day){
+  if(day==='today')return todayKey();
+  const d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);
+}
+
+function saveStepsPage(){
+  const v=parseInt(document.getElementById('s-steps-in').value);
+  if(!v||v<0){toast('⚠️ Geçersiz adım sayısı',true);return}
+  const k=getKeyForDay(selectedStepDay);
+  S.steps[k]=v;saveKey('steps');
+  document.getElementById('s-steps-in').value='';
+  renderSteps();renderStepsPage();renderStepsChart();
+  toast('👟 '+v.toLocaleString('tr-TR')+' adım kaydedildi');
+}
+
+function renderSteps(){
+  const v=S.steps[todayKey()];
+  setText('t-steps-val',v?v.toLocaleString('tr-TR'):'—');
+  setText('s-today-val',v?v.toLocaleString('tr-TR'):'—');
+}
+
+function renderStepsPage(){
+  renderSteps();
+  const el=document.getElementById('steps-log');if(!el)return;
+  const today=new Date();
+  const rows=[];
+  for(let i=0;i<14;i++){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const v=S.steps[k];
+    if(v!=null)rows.push({date:k,val:v});
+  }
+  if(!rows.length){el.innerHTML='<div class="empty"><div class="empty-icon">👟</div><p>Henüz kayıt yok</p></div>';return}
+  const avg=Math.round(rows.reduce((a,r)=>a+r.val,0)/rows.length);
+  el.innerHTML=rows.map(r=>{
+    const col='var(--text)';
+    return `<div class="steps-log-item">
+      <span class="sl-date">${fmt(r.date)}</span>
+      <span class="sl-val" style="color:${col}">${r.val.toLocaleString('tr-TR')}</span>
+      <span style="display:flex;align-items:center;gap:6px"><button onclick="deleteSteps('${r.date}')" style="border:none;background:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px;line-height:1" title="Sil">×</button></span>
+    </div>`;
+  }).join('')+`<div style="padding-top:10px;font-size:12px;color:var(--text3)">14 günlük ortalama: ${avg.toLocaleString('tr-TR')} adım</div>`;
+}
+
+function renderStepsChart(){
+  const canvas=document.getElementById('steps-chart');if(!canvas)return;
+  if(stepsChartInst){stepsChartInst.destroy();stepsChartInst=null}
+  const today=new Date();
+  const labels=[],vals=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    labels.push(fmt(k));
+    vals.push(S.steps[k]||0);
+  }
+  const colors=vals.map(()=>'rgba(59,130,246,.7)');
+  stepsChartInst=new Chart(canvas,{
+    type:'bar',
+    data:{labels,datasets:[{
+      label:'Adım',data:vals,
+      backgroundColor:colors,borderRadius:4,borderSkipped:false
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e1e',borderColor:'#333',borderWidth:1,titleColor:'#f0f0f0',bodyColor:'#888',padding:10,callbacks:{label:ctx=>ctx.parsed.y.toLocaleString('tr-TR')+' adım'}}},
+      scales:{
+        x:{ticks:{color:'#555',font:{size:9,family:'DM Mono'},maxRotation:45},grid:{display:false},border:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#555',font:{size:9,family:'DM Mono'},callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#2a2a2a'}}
+      }}
+  });
+}
+
+// ─── WORKOUT ──────────────────────────────────────────────────────────────
+function buildExRows(exercises){
+  return exercises.map(e=>{
+    const ss=e.superset?`<span style="font-size:10px;padding:2px 6px;border-radius:99px;background:var(--amber-dim);color:var(--amber);font-weight:700;margin-left:4px">SS</span>`:'';
+    return `<div class="ex-row"><span class="ex-icon">${e.i}</span><span class="ex-name">${e.n}${ss}</span><span class="ex-sets">${e.s}</span></div>`;
+  }).join('');
+}
+
+function buildAbsRows(abs){
+  if(!abs||!abs.length)return'';
+  return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:6px">🔥 Abs</div>`+
+    abs.map(e=>`<div class="ex-row"><span class="ex-icon">${e.i}</span><span class="ex-name">${e.n}</span><span class="ex-sets">${e.s}</span></div>`).join('')+
+  `</div>`;
+}
+
+function renderWorkoutPlan(){
+  const el=document.getElementById('workout-plan');if(!el)return;
+  const todayIdx=todayDayIdx();
+  el.innerHTML=WORKOUT.map((p,i)=>{
+    const isToday=i===todayIdx;
+    const bc=isToday?'bd-today':p.badge==='rest'?'bd-rest':'bd-train';
+    const body=p.exercises.length?`<div class="wday-body">`+buildExRows(p.exercises)+buildAbsRows(p.abs)+`</div>`:'';
+    return `<div class="wday ${isToday?'today open':''}" onclick="this.classList.toggle('open')">
+      <div class="wday-head">
+        <div><div class="wday-name">${p.day}</div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="wday-badge ${bc}">${isToday?'Bugün ✓':p.type}</span><span class="chevron">▾</span></div>
+      </div>${body}</div>`;
+  }).join('');
+}
+
+function renderTodayWorkout(){
+  const el=document.getElementById('t-workout');if(!el)return;
+  const p=WORKOUT[todayDayIdx()];
+  if(!p.exercises.length){el.innerHTML='<div class="empty"><div class="empty-icon">🛋️</div><p>Bugün dinlenme günü!</p></div>';return}
+  el.innerHTML=`<div class="today-workout-box">
+    <div class="twb-title">🏋️ ${p.type}</div>`+
+    buildExRows(p.exercises)+buildAbsRows(p.abs)+`</div>`;
+}
+
+// ─── LIFTS ────────────────────────────────────────────────────────────────
+
+// Tüm egzersizleri WORKOUT'tan düz liste olarak çıkar
+function getAllExercises(){
+  const list=[];
+  WORKOUT.forEach(day=>{
+    if(day.exercises.length){
+      const exs=[...day.exercises];
+      if(day.abs)exs.push(...day.abs);
+      exs.forEach(e=>{if(!list.find(x=>x.n===e.n))list.push({n:e.n,s:e.s,i:e.i,day:day.day,type:day.type})});
+    }
+  });
+  return list;
+}
+
+function addLiftForExercise(exName, sets, kgId, repsId){
+  const kg=parseFloat(document.getElementById(kgId).value);
+  const repsRaw=document.getElementById(repsId).value;
+  const reps=repsRaw?parseInt(repsRaw):null;
+  if(isNaN(kg)||kg<0){toast('⚠️ Geçerli bir ağırlık gir (0 veya üstü)',true);return}
+  if(!S.lifts[exName])S.lifts[exName]=[];
+  const k=todayKey();
+  const entry={date:k,kg,sets};
+  if(reps)entry.reps=reps;
+  const idx=S.lifts[exName].findIndex(e=>e.date===k);
+  if(idx>=0)S.lifts[exName][idx]=entry;
+  else S.lifts[exName].push(entry);
+  saveKey('lifts');
+  document.getElementById(kgId).value='';
+  document.getElementById(repsId).value='';
+  renderLiftPlan();
+  toast('💪 '+exName+': '+kg+'kg kaydedildi');
+}
+
+function deleteLiftEntry(exName, dateKey){
+  if(!confirm('Bu kaydı sil?'))return;
+  if(!S.lifts[exName])return;
+  S.lifts[exName]=S.lifts[exName].filter(e=>e.date!==dateKey);
+  if(!S.lifts[exName].length)delete S.lifts[exName];
+  saveKey('lifts');
+  renderLiftPlan();
+  toast('🗑️ Silindi');
+}
+
+function renderLiftPlan(){
+  const el=document.getElementById('lift-plan');if(!el)return;
+  const todayIdx=todayDayIdx();
+
+  el.innerHTML=WORKOUT.map((day,di)=>{
+    if(!day.exercises.length)return''; // dinlenme günleri yok
+    const isToday=di===todayIdx;
+    const allEx=[...day.exercises,...(day.abs||[])];
+    const bc=isToday?'bd-today':'bd-train';
+
+    // her egzersiz için son kg ve trend
+    const exRows=allEx.map((e,ei)=>{
+      const history=(S.lifts[e.n]||[]).slice(-8);
+      const last=history[history.length-1];
+      const prev=history[history.length-2];
+      const maxKg=history.length?Math.max(...history.map(h=>h.kg)):0;
+
+      let trendHtml='';
+      if(last&&prev){
+        const d=(last.kg-prev.kg);
+        if(d>0)trendHtml=`<span class="lex-trend lt-up">↑+${d.toFixed(1)}</span>`;
+        else if(d<0)trendHtml=`<span class="lex-trend lt-down">↓${d.toFixed(1)}</span>`;
+        else trendHtml=`<span class="lex-trend lt-same">—</span>`;
+      }
+      const lastKg=last?`<span class="lex-last">${last.kg}kg</span>`:`<span class="lex-last" style="color:var(--text3)">—</span>`;
+      const kgId=`kg-${di}-${ei}`;
+      const repsId=`reps-${di}-${ei}`;
+
+      const historyHtml=history.length?
+        `<div class="lift-history">`+
+        [...history].reverse().map(h=>`
+          <div class="lift-entry ${h.kg===maxKg&&maxKg>0?'best':''}">
+            <div class="le-date">${fmt(h.date)}</div>
+            <div class="le-kg">${h.kg}kg</div>
+            ${h.reps?`<div style="font-size:10px;color:var(--text2)">${h.reps} tek</div>`:''}
+            <button class="le-del" onclick="event.stopPropagation();deleteLiftEntry('${e.n.replace(/'/g,"\\'")}','${h.date}')" title="Sil">×</button>
+          </div>`).join('')+
+        `</div>`
+        :`<p style="font-size:12px;color:var(--text3);margin-bottom:10px">Henüz kayıt yok</p>`;
+
+      const ss=e.superset?`<span style="font-size:10px;padding:2px 5px;border-radius:99px;background:var(--amber-dim);color:var(--amber);font-weight:700">SS</span>`:'';
+
+      return `<div class="lex" id="lex-${di}-${ei}">
+        <div class="lex-head" onclick="toggleLex('lex-${di}-${ei}')">
+          <span class="lex-icon">${e.i}</span>
+          <span class="lex-name">${e.n} ${ss}</span>
+          <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-right:4px">${e.s}</span>
+          ${lastKg}${trendHtml}
+          <span class="lex-chevron">▾</span>
+        </div>
+        <div class="lex-body">
+          <div class="kg-input-row">
+            <div style="flex:1"><div class="il">Ağırlık (kg)</div><input type="number" id="${kgId}" placeholder="0" step="2.5" min="0" inputmode="decimal" style="background:var(--bg2)"></div>
+            <div style="flex:1"><div class="il">Tekrar (opsiyonel)</div><input type="number" id="${repsId}" placeholder="${e.s}" min="1" inputmode="numeric" style="background:var(--bg2)"></div>
+            <button class="btn btn-green" style="align-self:flex-end" onclick="addLiftForExercise('${e.n.replace(/'/g,"\\'")}','${e.s}','${kgId}','${repsId}')">Kaydet</button>
+          </div>
+          ${historyHtml}
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="lday ${isToday?'today-lift open':''}" id="lday-${di}">
+      <div class="lday-head" onclick="toggleLday('lday-${di}')">
+        <div>
+          <div class="lday-name">${day.day}</div>
+          <div class="lday-sub">${day.type}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="wday-badge ${bc}">${isToday?'Bugün ✓':''}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="lday-body">${exRows}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLday(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.classList.toggle('open');
+}
+function toggleLex(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.classList.toggle('open');
+}
+
+// ─── SETUP / SUPABASE ────────────────────────────────────────────────────
+async function setupSupabase(){
+  const url=document.getElementById('sb-url').value.trim().replace(/\/$/,'');
+  const key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){toast('⚠️ URL ve Key gerekli',true);return}
+  // test connection
+  try{
+    const r=await fetch(`${url}/rest/v1/sportpro?limit=1`,
+      {headers:{'apikey':key,'Authorization':'Bearer '+key}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+  }catch(e){toast('❌ Bağlanamadı: '+e.message,true);return}
+  SB_URL=url;SB_KEY=key;USE_CLOUD=true;
+  localStorage.setItem('sp_sb_url',url);localStorage.setItem('sp_sb_key',key);
+  document.getElementById('setup-overlay').classList.add('hidden');
+  document.getElementById('sync-bar').style.display='flex';
+  setSyncStatus('syncing','Veriler yükleniyor...');
+  await loadAll();renderAll();
+  setSyncStatus('ok','Senkronize ✓');
+  toast('✅ Supabase bağlandı!');
+}
+
+function useLocal(){
+  localStorage.setItem('sp_mode','local');
+  document.getElementById('setup-overlay').classList.add('hidden');
+  document.getElementById('sync-bar').style.display='flex';
+  setSyncStatus('local','Yerel mod (bu cihaz)');
+  renderAll();
+}
+
+function openSetup(){
+  document.getElementById('setup-overlay').classList.remove('hidden');
+}
+
+function deleteSteps(dateKey){
+  if(!confirm('Bu tarihin adım kaydı silinsin mi?'))return;
+  delete S.steps[dateKey];
+  saveKey('steps');
+  renderSteps();renderStepsPage();renderStepsChart();
+  toast('🗑️ Silindi');
+}
+
+function resetTodayWater(){
+  if(!confirm('Bugünün su kaydı sıfırlansın mı?'))return;
+  S.water[todayKey()]=0;
+  saveKey('water');
+  renderWaterAll();
+  toast('🗑️ Su sıfırlandı');
+}
+
+
+function initWaterSlider(wrapperId, fillId, numId, goalLblId, pctId, remId, segsId, thumbId){
+  const wrap=document.getElementById(wrapperId);if(!wrap)return;
+  let dragging=false;
+
+  function mlFromEvent(e){
+    const rect=wrap.getBoundingClientRect();
+    const clientX=e.touches?e.touches[0].clientX:e.clientX;
+    const ratio=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+    // snap to 250ml steps
+    const raw=ratio*MAX_WATER;
+    return Math.round(raw/GLASS_ML)*GLASS_ML;
+  }
+
+  function onMove(e){
+    if(!dragging)return;
+    e.preventDefault();
+    const ml=mlFromEvent(e);
+    const k=todayKey();
+    S.water[k]=ml;
+    updateWaterWidgetInstant(fillId,numId,goalLblId,pctId,remId,segsId,thumbId);
+  }
+
+  function onUp(){
+    if(!dragging)return;
+    dragging=false;
+    saveKey('water');
+    renderWaterAll();
+  }
+
+  wrap.addEventListener('mousedown',e=>{dragging=true;onMove(e)});
+  wrap.addEventListener('touchstart',e=>{dragging=true;onMove(e)},{passive:false});
+  document.addEventListener('mousemove',onMove);
+  document.addEventListener('touchmove',onMove,{passive:false});
+  document.addEventListener('mouseup',onUp);
+  document.addEventListener('touchend',onUp);
+}
+
+function updateWaterWidgetInstant(fillId,numId,goalLblId,pctId,remId,segsId,thumbId){
+  const ml=getTodayWater(),goal=getGoal();
+  const pct=Math.min(100,ml/goal*100);
+  const pctRound=Math.round(pct);
+  const rem=Math.max(0,goal-ml);
+  const numSegs=Math.min(Math.ceil(goal/GLASS_ML),40);
+  const filled=Math.round(ml/GLASS_ML);
+
+  const fill=document.getElementById(fillId);if(fill){fill.style.transition='none';fill.style.width=Math.min(100,ml/MAX_WATER*100)+'%'}
+  const thumb=document.getElementById(thumbId);if(thumb)thumb.style.left=Math.min(100,ml/MAX_WATER*100)+'%';
+  setText(numId,ml.toLocaleString('tr-TR'));
+  if(goalLblId)setText(goalLblId,goal.toLocaleString('tr-TR'));
+  if(pctId)setText(pctId,pctRound+'%');
+  if(remId)setText(remId,rem>0?(rem.toLocaleString('tr-TR')+' ml kaldı'):'🎉 Hedef!');
+  const segs=document.getElementById(segsId);
+  if(segs)segs.innerHTML=Array.from({length:numSegs},(_,i)=>`<div class="wseg ${i<filled?'filled':''}"></div>`).join('');
+}
+
+// ─── GYM CHECK-IN ────────────────────────────────────────────────────────
+function setGym(went){
+  S.gym=S.gym||{};
+  S.gym[todayKey()]=went;
+  saveKey('gym');
+  renderGymStatus();
+  toast(went?'💪 Harika, devam!':'😴 Yarın daha iyi!');
+}
+
+function renderGymStatus(){
+  const val=S.gym&&S.gym[todayKey()];
+  const btnY=document.getElementById('gym-yes');
+  const btnN=document.getElementById('gym-no');
+  if(!btnY)return;
+  // reset both
+  btnY.style.background='transparent';btnY.style.color='var(--text)';btnY.style.borderColor='var(--border2)';
+  btnN.style.background='transparent';btnN.style.color='var(--text)';btnN.style.borderColor='var(--border2)';
+  if(val===true){btnY.style.background='var(--green)';btnY.style.color='#000';btnY.style.borderColor='var(--green)';}
+  else if(val===false){btnN.style.background='var(--red-dim)';btnN.style.color='var(--red)';btnN.style.borderColor='var(--red)';}
+}
+
+
+function renderAll(){
+  renderWaterPage();renderWeeklyWater();
+  renderSteps();renderTodayWorkout();
+  renderWeightAll();renderWorkoutPlan();renderLiftPlan();
+  renderGymStatus();
+  const el=document.getElementById('today-date');
+  if(el)el.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────
+(async()=>{
+  const savedUrl=localStorage.getItem('sp_sb_url');
+  const savedKey=localStorage.getItem('sp_sb_key');
+  const mode=localStorage.getItem('sp_mode');
+
+  if(savedUrl&&savedKey){
+    SB_URL=savedUrl;SB_KEY=savedKey;USE_CLOUD=true;
+    document.getElementById('sync-bar').style.display='flex';
+    setSyncStatus('syncing','Yükleniyor...');
+    await loadAll();renderAll();
+    setSyncStatus('ok','Senkronize ✓');
+  } else if(mode==='local'){
+    await loadAll();renderAll();
+    document.getElementById('sync-bar').style.display='flex';
+    setSyncStatus('local','Yerel mod');
+  } else {
+    await loadAll();renderAll();
+    document.getElementById('setup-overlay').classList.remove('hidden');
+  }
+
+  // init sliders after DOM is ready
+  initWaterSlider('w-water-slider','w-water-bar-fill','w-water-num','w-water-goal-lbl','w-water-pct','w-water-rem','w-water-segs','w-water-thumb');
+})();
+
+setInterval(()=>{if(USE_CLOUD&&!document.hidden)refreshFromCloud()},60000);
+document.addEventListener('visibilitychange',()=>{if(USE_CLOUD&&!document.hidden)refreshFromCloud()});
+</script>
+
+<!-- ── EK GELİŞTİRME: orijinal fonksiyonlar değişmeden, "Bugün" sayfasına özet panel ── -->
+<script>
+// Bugünkü özet kartlarını mevcut S durumundan (state) okuyarak doldurur.
+function renderTodayDashboard(){
+  const tk = (typeof todayKey==='function') ? todayKey() : new Date().toISOString().slice(0,10);
+  const w  = (S.water && S.water[tk]) || 0;
+  const ws = document.getElementById('qs-water');
+  if(ws) ws.textContent = w>=1000 ? (w/1000).toFixed(1).replace(/\.0$/,'')+'L' : w+'ml';
+  const st = S.steps && S.steps[tk];
+  const se = document.getElementById('qs-steps');
+  if(se) se.textContent = (st!=null) ? st.toLocaleString('tr-TR') : '—';
+  const we = document.getElementById('qs-weight');
+  const last = S.weights && S.weights[S.weights.length-1];
+  if(we) we.textContent = last ? last.kg+'kg' : '—';
+}
+
+// Mevcut fonksiyonları DEĞİŞTİRMEDEN sarmalayıp (wrap) panel güncellemesi ekliyoruz.
+(function(){
+  const _renderAll = renderAll;
+  renderAll = function(){ const r=_renderAll.apply(this,arguments); renderTodayDashboard(); return r; };
+
+  const _showPage = showPage;
+  showPage = function(name){ const r=_showPage.apply(this,arguments); if(name==='today') renderTodayDashboard(); return r; };
+
+  const _renderWaterAll = renderWaterAll;
+  renderWaterAll = function(){ const r=_renderWaterAll.apply(this,arguments); renderTodayDashboard(); return r; };
+
+  const _renderSteps = renderSteps;
+  renderSteps = function(){ const r=_renderSteps.apply(this,arguments); renderTodayDashboard(); return r; };
+
+  const _renderWeightAll = renderWeightAll;
+  renderWeightAll = function(){ const r=_renderWeightAll.apply(this,arguments); renderTodayDashboard(); return r; };
+
+  // İlk yükleme için bir kez çalıştır.
+  renderTodayDashboard();
+})();
+</script>
+</body>
+</html>
